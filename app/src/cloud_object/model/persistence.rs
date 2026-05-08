@@ -512,6 +512,9 @@ impl CloudModel {
             ServerCloudObject::EnvVarCollection(env_var_collection) => {
                 self.upsert_from_server_object(env_var_collection, ctx);
             }
+            ServerCloudObject::SshHost(ssh_host) => {
+                self.upsert_from_server_object(ssh_host, ctx);
+            }
             ServerCloudObject::WorkflowEnum(workflow_enum) => {
                 self.upsert_from_server_object(workflow_enum, ctx);
             }

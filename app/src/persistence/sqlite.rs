@@ -80,6 +80,7 @@ use crate::auth::auth_state::AuthStateProvider;
 use crate::auth::UserUid;
 use crate::cloud_object::model::actions::{ObjectAction, ObjectActionSubtype};
 use crate::cloud_object::model::generic_string_model::{CloudStringObject, GenericStringObjectId};
+use crate::cloud_object::model::ssh_host::{CloudSshHost, CloudSshHostModel};
 use crate::cloud_object::{
     CloudObject, JsonObjectType, ObjectIdType, ObjectType, Owner, RevisionAndLastEditor,
     GENERIC_STRING_OBJECT_PREFIX, JSON_OBJECT_PREFIX,
@@ -3015,6 +3016,18 @@ fn read_sqlite_data(
                                             to_cloud_object_metadata(metadata),
                                             cloud_object_permissions,
                                         ));
+                                    boxed
+                                })
+                            }
+                            JsonObjectType::SshHost => {
+                                let model = CloudSshHostModel::deserialize_owned(&object.data);
+                                model.ok().map(|model| {
+                                    let boxed: Box<dyn CloudObject> = Box::new(CloudSshHost::new(
+                                        server_id,
+                                        model,
+                                        to_cloud_object_metadata(metadata),
+                                        cloud_object_permissions,
+                                    ));
                                     boxed
                                 })
                             }

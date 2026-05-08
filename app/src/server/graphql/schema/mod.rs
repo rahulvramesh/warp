@@ -9,8 +9,9 @@ use crate::{
         mcp::{templatable::CloudTemplatableMCPServerModel, CloudMCPServerModel},
     },
     cloud_object::{
-        model::generic_string_model::GenericStringObjectId, GenericServerObject,
-        RevisionAndLastEditor, ServerFolder, ServerObject, UpdateCloudObjectResult,
+        model::{generic_string_model::GenericStringObjectId, ssh_host::CloudSshHostModel},
+        GenericServerObject, RevisionAndLastEditor, ServerFolder, ServerObject,
+        UpdateCloudObjectResult,
     },
     env_vars::CloudEnvVarCollectionModel,
     server::{graphql::get_user_facing_error_message, ids::ServerId},
@@ -186,6 +187,33 @@ impl TryFrom<UpdateGenericStringObjectResult> for UpdateCloudObjectResult<Box<dy
                                 let gso = GenericServerObject::<
                                     GenericStringObjectId,
                                     CloudMCPServerModel,
+                                >::try_from_graphql_fields(
+                                    ServerId::from_string_lossy(
+                                        rejected
+                                            .conflicting_generic_string_object
+                                            .metadata
+                                            .uid
+                                            .inner(),
+                                    ),
+                                    Some(
+                                        rejected.conflicting_generic_string_object.serialized_model,
+                                    ),
+                                    rejected
+                                        .conflicting_generic_string_object
+                                        .metadata
+                                        .try_into()?,
+                                    rejected
+                                        .conflicting_generic_string_object
+                                        .permissions
+                                        .try_into()?,
+                                )?;
+                                let boxed: Box<dyn ServerObject> = Box::new(gso);
+                                boxed
+                            }
+                            GenericStringObjectFormat::JsonSshHost => {
+                                let gso = GenericServerObject::<
+                                    GenericStringObjectId,
+                                    CloudSshHostModel,
                                 >::try_from_graphql_fields(
                                     ServerId::from_string_lossy(
                                         rejected

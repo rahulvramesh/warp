@@ -1510,6 +1510,7 @@ enum GenericStringObjectFormat {
   JsonMCPServer
   JsonPreference
   JsonScheduledAmbientAgent
+  JsonSshHost
   JsonTemplatableMCPServer
   JsonWorkflowEnum
 }

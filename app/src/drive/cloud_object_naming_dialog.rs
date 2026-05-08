@@ -151,7 +151,8 @@ impl CloudObjectNamingDialog {
             | DriveObjectType::AIFact
             | DriveObjectType::AIFactCollection
             | DriveObjectType::MCPServer
-            | DriveObjectType::MCPServerCollection => "",
+            | DriveObjectType::MCPServerCollection
+            | DriveObjectType::SshHost => "",
         };
 
         Text::new_inline(

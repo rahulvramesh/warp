@@ -15,6 +15,7 @@ use crate::{
                 GenericStringModel, GenericStringObjectId, Serializer, StringModel,
             },
             json_model::JsonSerializer,
+            ssh_host::SshHostProfile,
         },
         BulkCreateCloudObjectResult, BulkCreateGenericStringObjectsRequest,
         CreateCloudObjectResult, CreateObjectRequest, CreatedCloudObject, GenericCloudObject,
@@ -1030,6 +1031,16 @@ impl ObjectClient for ServerApi {
                                 parse_server_gso::<MCPServer, JsonSerializer>(
                                     &mut updated_generic_string_objects,
                                     GenericStringObjectFormat::Json(JsonObjectType::MCPServer),
+                                    server_id,
+                                    metadata,
+                                    permissions,
+                                    gso.serialized_model,
+                                );
+                            }
+                            warp_graphql::generic_string_object::GenericStringObjectFormat::JsonSshHost => {
+                                parse_server_gso::<SshHostProfile, JsonSerializer>(
+                                    &mut updated_generic_string_objects,
+                                    GenericStringObjectFormat::Json(JsonObjectType::SshHost),
                                     server_id,
                                     metadata,
                                     permissions,

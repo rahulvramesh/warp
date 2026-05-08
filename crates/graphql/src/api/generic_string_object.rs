@@ -32,6 +32,8 @@ pub enum GenericStringObjectFormat {
     JsonCloudEnvironment,
     #[cynic(rename = "JsonScheduledAmbientAgent")]
     JsonScheduledAmbientAgent,
+    #[cynic(rename = "JsonSshHost")]
+    JsonSshHost,
 }
 
 #[derive(cynic::InputObject, Debug)]
@@ -58,6 +60,7 @@ impl std::fmt::Display for GenericStringObjectFormat {
             GenericStringObjectFormat::JsonTemplatableMCPServer => "JsonTemplatableMCPServer",
             GenericStringObjectFormat::JsonCloudEnvironment => "JsonCloudEnvironment",
             GenericStringObjectFormat::JsonScheduledAmbientAgent => "JsonScheduledAmbientAgent",
+            GenericStringObjectFormat::JsonSshHost => "JsonSshHost",
         };
         write!(f, "{s}")
     }
