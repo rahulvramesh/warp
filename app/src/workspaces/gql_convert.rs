@@ -35,7 +35,7 @@ use crate::{
     cloud_object::{
         ServerAmbientAgentEnvironment, ServerCloudAgentConfig, ServerCloudObject,
         ServerEnvVarCollection, ServerFolder, ServerMCPServer, ServerNotebook, ServerPreference,
-        ServerScheduledAmbientAgent, ServerTemplatableMCPServer, ServerWorkflow,
+        ServerScheduledAmbientAgent, ServerSshHost, ServerTemplatableMCPServer, ServerWorkflow,
         ServerWorkflowEnum,
     },
     convert_to_server_experiment,
@@ -1164,6 +1164,21 @@ impl TryFrom<warp_graphql::generic_string_object::GenericStringObject> for Serve
     }
 }
 
+impl TryFrom<warp_graphql::generic_string_object::GenericStringObject> for ServerSshHost {
+    type Error = anyhow::Error;
+
+    fn try_from(
+        gso: warp_graphql::generic_string_object::GenericStringObject,
+    ) -> Result<Self, Self::Error> {
+        ServerSshHost::try_from_graphql_fields(
+            ServerId::from_string_lossy(gso.metadata.uid.inner()),
+            Some(gso.serialized_model),
+            gso.metadata.try_into()?,
+            gso.permissions.try_into()?,
+        )
+    }
+}
+
 impl TryFrom<warp_graphql::generic_string_object::GenericStringObject>
     for ServerTemplatableMCPServer
 {
@@ -1272,6 +1287,9 @@ impl TryFrom<warp_graphql::object::CloudObject> for ServerCloudObject {
                     warp_graphql::generic_string_object::GenericStringObjectFormat::JsonMCPServer => {
                         Ok(ServerCloudObject::MCPServer(gso.try_into()?))
                     }
+                    warp_graphql::generic_string_object::GenericStringObjectFormat::JsonSshHost => {
+                        Ok(ServerCloudObject::SshHost(gso.try_into()?))
+                    }
                     warp_graphql::generic_string_object::GenericStringObjectFormat::JsonAIExecutionProfile => {
                         Ok(ServerCloudObject::AIExecutionProfile(gso.try_into()?))
                     }
@@ -1325,6 +1343,9 @@ impl TryFrom<CloudObjectWithDescendants> for ServerCloudObject {
                 }
                 warp_graphql::generic_string_object::GenericStringObjectFormat::JsonMCPServer => {
                     Ok(ServerCloudObject::MCPServer(gso.try_into()?))
+                }
+                warp_graphql::generic_string_object::GenericStringObjectFormat::JsonSshHost => {
+                    Ok(ServerCloudObject::SshHost(gso.try_into()?))
                 }
                 warp_graphql::generic_string_object::GenericStringObjectFormat::JsonAIExecutionProfile => {
                     Ok(ServerCloudObject::AIExecutionProfile(gso.try_into()?))

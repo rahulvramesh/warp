@@ -22,6 +22,7 @@ pub mod mcp_server;
 pub mod mcp_server_collection;
 pub mod notebook;
 pub mod space;
+pub mod ssh_host;
 pub mod workflow;
 
 pub trait WarpDriveItem {

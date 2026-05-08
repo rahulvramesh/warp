@@ -33,6 +33,7 @@ use crate::{
         model::{
             actions::{ObjectAction, ObjectActionHistory, ObjectActionSubtype, ObjectActionType},
             generic_string_model::GenericStringObjectId,
+            ssh_host::CloudSshHostModel,
         },
         BulkCreateCloudObjectResult, BulkCreateGenericStringObjectsRequest, CloudModelType,
         CloudObject, CloudObjectEventEntrypoint, CreateCloudObjectResult, CreateObjectRequest,
@@ -207,6 +208,11 @@ pub enum QueueItem {
     },
     UpdateMCPServer {
         model: Arc<CloudMCPServerModel>,
+        id: SyncId,
+        revision: Option<Revision>,
+    },
+    UpdateSshHost {
+        model: Arc<CloudSshHostModel>,
         id: SyncId,
         revision: Option<Revision>,
     },
@@ -457,6 +463,7 @@ impl SyncQueue {
             QueueItem::UpdateCloudPreferences { id, .. } => self.get_update_dependencies(id),
             QueueItem::UpdateEnvVarCollection { id, .. } => self.get_update_dependencies(id),
             QueueItem::UpdateWorkflowEnum { id, .. } => self.get_update_dependencies(id),
+            QueueItem::UpdateSshHost { id, .. } => self.get_update_dependencies(id),
             QueueItem::UpdateCloudEnvironment { id, .. } => self.get_update_dependencies(id),
             QueueItem::UpdateScheduledAmbientAgent { id, .. } => self.get_update_dependencies(id),
             QueueItem::UpdateCloudAgentConfig { id, .. } => self.get_update_dependencies(id),
@@ -559,6 +566,7 @@ impl SyncQueue {
                 QueueItem::UpdateWorkflowEnum { id, .. } => id.uid() == item_id,
                 QueueItem::UpdateAIFact { id, .. } => id.uid() == item_id,
                 QueueItem::UpdateMCPServer { id, .. } => id.uid() == item_id,
+                QueueItem::UpdateSshHost { id, .. } => id.uid() == item_id,
                 QueueItem::UpdateAIExecutionProfile { id, .. } => id.uid() == item_id,
                 QueueItem::UpdateTemplatableMCPServer { id, .. } => id.uid() == item_id,
                 QueueItem::UpdateCloudEnvironment { id, .. } => id.uid() == item_id,
@@ -805,6 +813,20 @@ impl SyncQueue {
                     );
                 }
                 QueueItem::UpdateMCPServer {
+                    model,
+                    id,
+                    revision,
+                } => {
+                    self.update_object(
+                        model.clone(),
+                        id,
+                        revision,
+                        object_client,
+                        dequeued_item_id,
+                        ctx,
+                    );
+                }
+                QueueItem::UpdateSshHost {
                     model,
                     id,
                     revision,
@@ -1249,6 +1271,13 @@ impl SyncQueue {
                             }
                             JsonObjectType::MCPServer => {
                                 CloudMCPServerModel::send_create_request(
+                                    object_client_clone,
+                                    create_request,
+                                )
+                                .await
+                            }
+                            JsonObjectType::SshHost => {
+                                CloudSshHostModel::send_create_request(
                                     object_client_clone,
                                     create_request,
                                 )
@@ -1841,6 +1870,9 @@ impl SyncQueue {
                     self.handle_update_failure_response(id, item_id, ctx);
                 }
                 QueueItem::UpdateMCPServer { id, .. } => {
+                    self.handle_update_failure_response(id, item_id, ctx);
+                }
+                QueueItem::UpdateSshHost { id, .. } => {
                     self.handle_update_failure_response(id, item_id, ctx);
                 }
                 QueueItem::UpdateAIExecutionProfile { id, .. } => {

@@ -47,6 +47,7 @@ pub enum DriveObjectType {
     EnvVarCollection,
     MCPServer,
     MCPServerCollection,
+    SshHost,
 }
 
 impl From<DriveObjectType> for Icon {
@@ -67,6 +68,7 @@ impl From<DriveObjectType> for Icon {
             DriveObjectType::EnvVarCollection => Icon::EnvVarCollection,
             DriveObjectType::MCPServer => Icon::Dataflow,
             DriveObjectType::MCPServerCollection => Icon::Dataflow,
+            DriveObjectType::SshHost => Icon::Terminal,
         }
     }
 }
@@ -83,6 +85,7 @@ impl fmt::Display for DriveObjectType {
             DriveObjectType::AIFactCollection => write!(f, "ai fact collection"),
             DriveObjectType::MCPServer => write!(f, "mcp server"),
             DriveObjectType::MCPServerCollection => write!(f, "mcp server collection"),
+            DriveObjectType::SshHost => write!(f, "ssh host"),
         }
     }
 }

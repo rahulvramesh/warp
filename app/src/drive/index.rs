@@ -394,7 +394,8 @@ impl DriveIndexAction {
                 | DriveObjectType::AIFactCollection
                 | DriveObjectType::AIFact
                 | DriveObjectType::MCPServer
-                | DriveObjectType::MCPServerCollection,
+                | DriveObjectType::MCPServerCollection
+                | DriveObjectType::SshHost,
             ) => DriveIndexAction::CreateObject {
                 object_type,
                 space,
@@ -3490,6 +3491,7 @@ impl DriveIndex {
             DriveObjectType::MCPServer => {
                 todo!()
             }
+            DriveObjectType::SshHost => {}
             DriveObjectType::AIFactCollection | DriveObjectType::MCPServerCollection => {}
         }
 
@@ -4127,6 +4129,7 @@ impl DriveIndex {
             DriveObjectType::AIFactCollection => "Rules",
             DriveObjectType::MCPServer => "MCP Server",
             DriveObjectType::MCPServerCollection => "MCP Servers",
+            DriveObjectType::SshHost => "SSH Hosts",
         };
         let name_styles = UiComponentStyles {
             font_family_id: Some(appearance.ui_font_family()),
@@ -5410,6 +5413,9 @@ impl TypedActionView for DriveIndex {
                         log::error!(
                             "Use DriveIndexAction::OpenMCPServerCollection to open the pane view instead"
                         );
+                    }
+                    DriveObjectType::SshHost => {
+                        log::error!("Creation of SSH hosts is not yet supported from Warp Drive")
                     }
                 }
 

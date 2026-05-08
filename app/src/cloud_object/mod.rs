@@ -6,6 +6,7 @@ use self::{
             GenericStringModel, GenericStringObjectId, Serializer, StringModel,
         },
         persistence::CloudModel,
+        ssh_host::CloudSshHostModel,
     },
 };
 use crate::server::cloud_objects::update_manager::InitiatedBy;
@@ -1179,6 +1180,7 @@ pub enum ServerCloudObject {
     Folder(ServerFolder),
     Preference(ServerPreference),
     EnvVarCollection(ServerEnvVarCollection),
+    SshHost(ServerSshHost),
     WorkflowEnum(ServerWorkflowEnum),
     AIFact(ServerAIFact),
     MCPServer(ServerMCPServer),
@@ -1197,6 +1199,7 @@ impl ServerCloudObject {
             ServerCloudObject::Folder(folder) => &folder.metadata,
             ServerCloudObject::Preference(preferences) => &preferences.metadata,
             ServerCloudObject::EnvVarCollection(env_var_collection) => &env_var_collection.metadata,
+            ServerCloudObject::SshHost(ssh_host) => &ssh_host.metadata,
             ServerCloudObject::WorkflowEnum(workflow_enum) => &workflow_enum.metadata,
             ServerCloudObject::AIFact(aifact) => &aifact.metadata,
             ServerCloudObject::MCPServer(mcp_server) => &mcp_server.metadata,
@@ -1223,6 +1226,7 @@ impl ServerCloudObject {
             ServerCloudObject::Folder(folder) => folder.id.uid(),
             ServerCloudObject::Preference(preferences) => preferences.id.uid(),
             ServerCloudObject::EnvVarCollection(env_var_collection) => env_var_collection.id.uid(),
+            ServerCloudObject::SshHost(ssh_host) => ssh_host.id.uid(),
             ServerCloudObject::WorkflowEnum(workflow_enum) => workflow_enum.id.uid(),
             ServerCloudObject::AIFact(aifact) => aifact.id.uid(),
             ServerCloudObject::MCPServer(mcp_server) => mcp_server.id.uid(),
@@ -1261,6 +1265,8 @@ where
             value.as_any().downcast_ref::<ServerEnvVarCollection>()
         {
             ServerCloudObject::EnvVarCollection(server_env_var_collection.clone())
+        } else if let Some(server_ssh_host) = value.as_any().downcast_ref::<ServerSshHost>() {
+            ServerCloudObject::SshHost(server_ssh_host.clone())
         } else if let Some(server_workflow_enum) =
             value.as_any().downcast_ref::<ServerWorkflowEnum>()
         {
@@ -1385,6 +1391,7 @@ pub type ServerWorkflow = GenericServerObject<WorkflowId, CloudWorkflowModel>;
 pub type ServerNotebook = GenericServerObject<NotebookId, CloudNotebookModel>;
 pub type ServerEnvVarCollection =
     GenericServerObject<GenericStringObjectId, CloudEnvVarCollectionModel>;
+pub type ServerSshHost = GenericServerObject<GenericStringObjectId, CloudSshHostModel>;
 pub type ServerWorkflowEnum = GenericServerObject<GenericStringObjectId, CloudWorkflowEnumModel>;
 pub type ServerAIFact = GenericServerObject<GenericStringObjectId, CloudAIFactModel>;
 pub type ServerMCPServer = GenericServerObject<GenericStringObjectId, CloudMCPServerModel>;

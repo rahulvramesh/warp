@@ -29,8 +29,8 @@ use crate::{
         ServerAIExecutionProfile, ServerAIFact, ServerAmbientAgentEnvironment,
         ServerCloudAgentConfig, ServerCloudObject, ServerEnvVarCollection, ServerFolder,
         ServerMCPServer, ServerMetadata, ServerNotebook, ServerObject, ServerPermissions,
-        ServerPreference, ServerScheduledAmbientAgent, ServerTemplatableMCPServer, ServerWorkflow,
-        ServerWorkflowEnum, Space, UpdateCloudObjectResult,
+        ServerPreference, ServerScheduledAmbientAgent, ServerSshHost, ServerTemplatableMCPServer,
+        ServerWorkflow, ServerWorkflowEnum, Space, UpdateCloudObjectResult,
     },
     drive::{
         folders::{CloudFolderModel, FolderId},
@@ -937,6 +937,21 @@ impl UpdateManager {
                         .iter()
                         .filter_map(|obj| {
                             let server_obj: Option<&ServerMCPServer> = obj.into();
+                            server_obj.cloned()
+                        })
+                        .collect::<Vec<_>>();
+                    sqlite_events.push(Self::handle_object_updates(
+                        typed_objects,
+                        force_refresh,
+                        !is_first_load,
+                        ctx,
+                    ));
+                }
+                GenericStringObjectFormat::Json(JsonObjectType::SshHost) => {
+                    let typed_objects = objects
+                        .iter()
+                        .filter_map(|obj| {
+                            let server_obj: Option<&ServerSshHost> = obj.into();
                             server_obj.cloned()
                         })
                         .collect::<Vec<_>>();
@@ -1858,6 +1873,7 @@ impl UpdateManager {
             | ServerCloudObject::Preference(_)
             | ServerCloudObject::AIFact(_)
             | ServerCloudObject::MCPServer(_)
+            | ServerCloudObject::SshHost(_)
             | ServerCloudObject::TemplatableMCPServer(_)
             | ServerCloudObject::AmbientAgentEnvironment(_)
             | ServerCloudObject::ScheduledAmbientAgent(_)
