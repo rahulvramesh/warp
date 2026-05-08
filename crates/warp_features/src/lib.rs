@@ -142,6 +142,9 @@ pub enum FeatureFlag {
     /// Routes SSH sessions through the tmux-backed SSH wrapper.
     SSHTmuxWrapper,
 
+    /// Enables launching saved SSH hosts from Warp Drive.
+    WarpDriveSshHosts,
+
     /// Reduces the amount of horizontal padding in the blocklist
     /// from 20px to 16px.
     LessHorizontalTerminalPadding,

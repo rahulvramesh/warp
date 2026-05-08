@@ -24,6 +24,7 @@ use crate::settings_view::{SettingsAction as SettingsTabAction, SettingsSection}
 use crate::tab::{NewSessionMenuItem, SelectedTabColor};
 use crate::tab_configs::TabConfig;
 use crate::terminal::available_shells::AvailableShell;
+use crate::terminal::ssh::saved_hosts::{SavedSshHost, SavedSshHostLaunchSource};
 use crate::terminal::view::inline_banner::ZeroStatePromptSuggestionType;
 use crate::themes::theme::AnsiColorIdentifier;
 use crate::themes::theme_chooser::ThemeChooserMode;
@@ -151,6 +152,10 @@ pub enum WorkspaceAction {
     AddTabWithShell {
         shell: AvailableShell,
         source: AddTabWithShellSource,
+    },
+    ConnectSavedSshHost {
+        host: SavedSshHost,
+        source: SavedSshHostLaunchSource,
     },
     AddGetStartedTab,
     AddAmbientAgentTab,
@@ -747,6 +752,7 @@ impl WorkspaceAction {
             | AddDefaultTab
             | AddTerminalTab { .. }
             | AddTabWithShell { .. }
+            | ConnectSavedSshHost { .. }
             | AddGetStartedTab
             | AddAgentTab
             | AddAmbientAgentTab
