@@ -326,6 +326,10 @@ use crate::terminal::session_settings::{
 };
 use crate::terminal::settings::{SpacingMode, TerminalSettings};
 use crate::terminal::shell::ShellType;
+use crate::terminal::ssh::{
+    saved_hosts::{SavedSshHost, SavedSshHostLaunchSource},
+    telemetry::SavedSshHostTelemetryEvent,
+};
 #[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
 use crate::terminal::view::ambient_agent::{
     HandoffSubmissionState, PendingHandoff, SnapshotUploadStatus,
@@ -10785,6 +10789,85 @@ impl Workspace {
         ctx.notify();
     }
 
+    fn connect_saved_ssh_host(
+        &mut self,
+        host: SavedSshHost,
+        source: SavedSshHostLaunchSource,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        if !FeatureFlag::WarpDriveSshHosts.is_enabled() {
+            log::warn!("Ignoring saved SSH host launch because WarpDriveSshHosts is disabled");
+            return;
+        }
+
+        let command = match host.connection_command() {
+            Ok(command) => command,
+            Err(error) => {
+                send_telemetry_from_ctx!(
+                    SavedSshHostTelemetryEvent::LaunchFailed {
+                        source,
+                        reason: error.to_string(),
+                    },
+                    ctx
+                );
+                log::error!("Unable to launch saved SSH host: {error}");
+                return;
+            }
+        };
+
+        send_telemetry_from_ctx!(
+            SavedSshHostTelemetryEvent::LaunchStarted {
+                source,
+                has_username: host
+                    .username
+                    .as_deref()
+                    .is_some_and(|username| !username.trim().is_empty()),
+                has_identity_file: host.identity_file.is_some(),
+                uses_custom_port: host.port != 22,
+            },
+            ctx
+        );
+
+        self.add_new_session_tab_internal_with_default_session_mode_behavior(
+            NewSessionSource::Tab,
+            Some(ctx.window_id()),
+            None,
+            None,
+            true,
+            DefaultSessionModeBehavior::Ignore,
+            ctx,
+        );
+
+        let Some(active_input_handle) = self.get_active_input_view_handle(ctx) else {
+            send_telemetry_from_ctx!(
+                SavedSshHostTelemetryEvent::LaunchFailed {
+                    source,
+                    reason: "terminal_input_unavailable".to_owned(),
+                },
+                ctx
+            );
+            log::error!(
+                "Unable to launch saved SSH host: no active terminal input after creating tab"
+            );
+            return;
+        };
+
+        let submitted =
+            active_input_handle.update(ctx, |input, ctx| input.try_execute_command(&command, ctx));
+        if submitted {
+            send_telemetry_from_ctx!(SavedSshHostTelemetryEvent::LaunchSubmitted { source }, ctx);
+        } else {
+            send_telemetry_from_ctx!(
+                SavedSshHostTelemetryEvent::LaunchFailed {
+                    source,
+                    reason: "terminal_rejected_command".to_owned(),
+                },
+                ctx
+            );
+        }
+        ctx.notify();
+    }
+
     fn add_new_session_tab_with_default_mode(
         &mut self,
         new_session_source: NewSessionSource,
@@ -20405,6 +20488,9 @@ impl TypedActionView for Workspace {
             }
             AddTabWithShell { shell, source } => {
                 self.add_tab_with_shell(shell.clone(), *source, ctx)
+            }
+            ConnectSavedSshHost { host, source } => {
+                self.connect_saved_ssh_host(host.clone(), *source, ctx)
             }
             AddGetStartedTab => self.add_get_started_tab(ctx),
             AddAmbientAgentTab => self.add_ambient_agent_tab(ctx),
